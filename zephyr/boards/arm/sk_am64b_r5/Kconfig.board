@@ -1,0 +1,4 @@
+config BOARD_SK_AM64B_R5
+	bool "SK-AM64B R5FSS0 (Zephyr SMP)"
+	depends on SOC_AM64X_R5
+	select BOARD_EARLY_INIT_F

@@ -1,0 +1,68 @@
+From: am64b-starter-kit
+Subject: [PATCH] arm64: dts: ti: am642-sk: enable R5FSS0 remoteproc with shared DDR carveout
+
+Reserve 16 MiB of DDR starting at 0xA0000000 for the R5FSS0 Zephyr
+firmware carveout (vrings + code/data) and enable the remoteproc node
+so Linux auto-loads the Zephyr ELF from /lib/firmware/.
+
+The shared memory layout matches the Zephyr app.overlay:
+  0xA0000000 + 0x00000  vrings (IPC control, 128 KiB)
+  0xA0000000 + 0x20000  vdev buffer (128 KiB)
+  0xA0000000 + 0x40000  Zephyr code/data (remaining ~15.75 MiB)
+
+---
+ arch/arm64/boot/dts/ti/k3-am642-sk.dts | 50 +++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/ti/k3-am642-sk.dts b/arch/arm64/boot/dts/ti/k3-am642-sk.dts
+index xxxxxxx..yyyyyyy 100644
+--- a/arch/arm64/boot/dts/ti/k3-am642-sk.dts
++++ b/arch/arm64/boot/dts/ti/k3-am642-sk.dts
+@@ -1,6 +1,56 @@
+ // SPDX-License-Identifier: GPL-2.0
+ /*
+  * Copyright (C) 2021 Texas Instruments Incorporated - https://www.ti.com/
++ * AM64B starter-kit remoteproc additions
+  */
++
++/ {
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++
++		/* R5FSS0 VirtIO vrings – must match Zephyr app.overlay */
++		r5f0_vdev0vrings: r5f-vdev0vrings@a0000000 {
++			reg = <0x00 0xa0000000 0x00 0x20000>;
++			no-map;
++		};
++
++		/* R5FSS0 VirtIO buffer pool */
++		r5f0_vdev0buffer: r5f-vdev0buffer@a0020000 {
++			compatible = "shared-dma-pool";
++			reg = <0x00 0xa0020000 0x00 0x20000>;
++			no-map;
++		};
++
++		/* R5FSS0 firmware load region (code + data) */
++		r5f0_dma_memory: r5f-dma-memory@a0040000 {
++			reg = <0x00 0xa0040000 0x00 0xfc0000>;
++			no-map;
++		};
++	};
++};
++
++/* Enable R5FSS0 core 0 as remoteproc (Zephyr loads here) */
++&r5fss0_core0 {
++	memory-region = <&r5f0_dma_memory>, <&r5f0_vdev0vrings>,
++	                <&r5f0_vdev0buffer>;
++	memory-region-names = "dma", "vdev0vrings", "vdev0buffer";
++	firmware-name = "am64b-r5-zephyr.elf";
++	ti,start-rproc-on-boot;
++};
++
++/* R5FSS0 core 1 follows core 0 in SMP split mode */
++&r5fss0_core1 {
++	memory-region = <&r5f0_dma_memory>;
++	memory-region-names = "dma";
++	ti,lproc-smp-follower;
++};

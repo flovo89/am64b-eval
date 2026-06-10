@@ -1,0 +1,15 @@
+[Unit]
+Description=Start Zephyr firmware on R5FSS0 via remoteproc
+After=systemd-modules-load.service
+Wants=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# The firmware file is already named in the DTS (firmware-name property).
+# This service just triggers the remoteproc state machine.
+ExecStart=/bin/sh -c 'echo start > /sys/class/remoteproc/remoteproc0/state'
+ExecStop=/bin/sh -c 'echo stop  > /sys/class/remoteproc/remoteproc0/state'
+
+[Install]
+WantedBy=multi-user.target

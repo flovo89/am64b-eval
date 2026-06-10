@@ -1,0 +1,13 @@
+if BOARD_SK_AM64B_R5
+
+config BOARD
+	default "sk_am64b_r5"
+
+config SYS_CLOCK_HW_CYCLES_PER_SEC
+	default 400000000   # R5FSS0 at 400 MHz on AM64x
+
+# Use MAIN_UART0 (0x02800000) as console – accessible from R5 Main domain
+config UART_CONSOLE
+	default y
+
+endif # BOARD_SK_AM64B_R5

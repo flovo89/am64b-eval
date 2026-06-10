@@ -1,0 +1,6 @@
+# west workspace – directories created by `west init` + `west update`
+.west/
+zephyr/
+modules/
+tools/
+bootloader/

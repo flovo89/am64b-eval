@@ -1,0 +1,12 @@
+identifier: sk_am64b_r5
+name: SK-AM64B R5FSS0
+type: mcu
+arch: arm
+ram: 2097152        # 2 MiB ATCM+BTCM visible to R5; code/data lives in DDR carveout
+flash: 0
+toolchain:
+  - zephyr
+  - gnuarmemb
+supported:
+  - ipc_service
+  - rpmsg

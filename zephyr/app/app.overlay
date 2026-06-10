@@ -1,0 +1,13 @@
+/*
+ * app.overlay – board-independent overrides for the R5 application.
+ *
+ * The shared memory addresses here MUST match the Linux DTS patch
+ * (0001-am64b-r5fss0-remoteproc-dts.patch) and the Zephyr board DTS.
+ */
+
+/ {
+	chosen {
+		zephyr,ipc = &ipc0;
+		zephyr,ipc-shm = &vdev0_shm;
+	};
+};

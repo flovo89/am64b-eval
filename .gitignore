@@ -1,0 +1,55 @@
+# -----------------------------------------------------------------------
+# Yocto
+# -----------------------------------------------------------------------
+
+# kas / BitBake build tree
+yocto/build/
+yocto/downloads/
+yocto/sstate-cache/
+
+# kas clones all layers here; nothing in these directories is ours
+yocto/poky/
+yocto/meta-ti-bsp/
+yocto/meta-arm/
+yocto/meta-openembedded/
+yocto/meta-swupdate/
+
+# kas itself may write a lock file next to the yml
+yocto/kas/*.lock
+
+# -----------------------------------------------------------------------
+# Zephyr
+# -----------------------------------------------------------------------
+
+# west workspace directories created by `west init` + `west update`
+zephyr/.west/
+zephyr/zephyr/
+zephyr/modules/
+zephyr/tools/
+zephyr/bootloader/
+
+# Application build directory
+zephyr/app/build/
+
+# -----------------------------------------------------------------------
+# Generated / staged artefacts
+# -----------------------------------------------------------------------
+
+# Zephyr ELF staged into the Yocto recipe by `make copy-zephyr-fw`
+yocto/meta-am64b-app/recipes-connectivity/rpmsg-demo/files/am64b-r5-zephyr.elf
+
+# SWUpdate bundle produced by `make swu`
+swupdate/*.swu
+
+# -----------------------------------------------------------------------
+# OS / editor noise
+# -----------------------------------------------------------------------
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+scripts/*.log

@@ -1,0 +1,21 @@
+# am64b-ab.wks – SD card A/B partition layout for SWUpdate
+#
+# SD card maps to /dev/mmcblk1 on the target (MMC1 port on SK-AM64B).
+#
+# Layout:
+#   p1  FAT32  128 MiB  boot  (tiboot3, tispl, u-boot, uEnv.txt, fitImage)
+#   p2  ext4   3 GiB    rootfs-a  (active slot initially)
+#   p3  ext4   3 GiB    rootfs-b  (update slot)
+#   p4  ext4   fill     data      (persistent user data – survives updates)
+
+part /boot --source bootimg-partition --ondisk mmcblk1 \
+     --fstype=vfat --label boot --active --align 4096 --fixed-size 128M
+
+part /     --source rootfs --ondisk mmcblk1 \
+     --fstype=ext4 --label rootfs-a --align 4096 --fixed-size 3072M
+
+part       --ondisk mmcblk1 \
+     --fstype=ext4 --label rootfs-b --align 4096 --fixed-size 3072M
+
+part /data --ondisk mmcblk1 \
+     --fstype=ext4 --label data --align 4096

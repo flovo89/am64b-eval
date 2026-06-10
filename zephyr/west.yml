@@ -1,0 +1,17 @@
+manifest:
+  self:
+    path: app
+    west-commands: scripts/west-commands.yml
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v3.7.0
+      import: true   # pulls all hal/module dependencies from Zephyr's west.yml
+
+  defaults:
+    remote: zephyrproject-rtos

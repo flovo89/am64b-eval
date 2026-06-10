@@ -1,0 +1,11 @@
+# Yocto build tree – everything here is generated, nothing should be tracked.
+build/
+downloads/
+sstate-cache/
+
+# kas-fetched layer clones
+poky/
+meta-ti-bsp/
+meta-arm/
+meta-openembedded/
+meta-swupdate/

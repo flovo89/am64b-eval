@@ -1,0 +1,6 @@
+# uEnv.txt – Initial U-Boot environment loaded from FAT partition
+# Modify swupdate_active to switch between rootfs-a (0) and rootfs-b (1)
+
+swupdate_active=0
+bootscript=boot.scr
+bootcmd=load mmc 1:1 0x82000000 ${bootscript}; source 0x82000000

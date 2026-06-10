@@ -1,0 +1,3 @@
+mainmenu "SK-AM64B R5 Application"
+
+source "Kconfig.zephyr"

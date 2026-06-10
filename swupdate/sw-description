@@ -1,0 +1,57 @@
+software =
+{
+    version = "1.0.0";
+    description = "SK-AM64B system update";
+
+    hardware-compatibility: ["1.0"];
+
+    /*
+     * A/B update strategy:
+     *   - The running slot is determined by the U-Boot env var swupdate_active.
+     *   - swupdate_active=0 → currently booted from rootfs-a (p2)
+     *   - swupdate_active=1 → currently booted from rootfs-b (p3)
+     *   - SWUpdate writes to the *inactive* slot and flips the variable.
+     *
+     * Selection logic below uses SWUpdate "images" with device= pointing
+     * to the inactive partition.  The post-update script flips swupdate_active.
+     */
+
+    images: (
+        {
+            /* rootfs-a: written when current active slot is B */
+            filename = "rootfs.ext4.gz";
+            type = "raw";
+            device = "/dev/mmcblk1p2";
+            compressed = "zlib";
+            installed-directly = true;
+            name = "rootfs-a";
+            /* Only install into slot A when B is active */
+            selection = "inactive-a";
+        },
+        {
+            /* rootfs-b: written when current active slot is A */
+            filename = "rootfs.ext4.gz";
+            type = "raw";
+            device = "/dev/mmcblk1p3";
+            compressed = "zlib";
+            installed-directly = true;
+            name = "rootfs-b";
+            selection = "inactive-b";
+        },
+        {
+            /* Zephyr R5 firmware – always updated in /lib/firmware */
+            filename = "am64b-r5-zephyr.elf";
+            type = "rawfile";
+            path = "/lib/firmware/am64b-r5-zephyr.elf";
+            name = "zephyr-fw";
+        }
+    );
+
+    scripts: (
+        {
+            filename = "post-install.sh";
+            type = "shellscript";
+            name = "post-install";
+        }
+    );
+}

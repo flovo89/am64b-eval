@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+// SK-AM64B – R5FSS0 (Main domain, split mode, runs Zephyr SMP)
+
+/dts-v1/;
+
+#include <ti/am64x_r5.dtsi>   /* provided by Zephyr HAL TI */
+
+/ {
+	model = "SK-AM64B R5FSS0";
+	compatible = "ti,am6442", "ti,am64x";
+
+	chosen {
+		zephyr,sram = &tcm_r5_local;
+		zephyr,console = &main_uart0;
+		zephyr,shell-uart = &main_uart0;
+		zephyr,ipc = &ipc0;
+		zephyr,ipc-shm = &vdev0_shm;
+	};
+
+	/* R5 ATCM – 32 KiB local scratchpad / vectors */
+	tcm_r5_local: memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x0 0x0 0x8000>;
+	};
+
+	/* Shared DDR carveout – addresses must match Linux DTS reserved-memory */
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		/* VirtIO vrings (must match r5f0_vdev0vrings in Linux DTS) */
+		vdev0_vring0: vring0@a0000000 {
+			reg = <0xa0000000 0x10000>;
+			no-map;
+		};
+
+		vdev0_vring1: vring1@a0010000 {
+			reg = <0xa0010000 0x10000>;
+			no-map;
+		};
+
+		/* VirtIO buffer pool (must match r5f0_vdev0buffer in Linux DTS) */
+		vdev0_shm: vdev0_shm@a0020000 {
+			compatible = "mmio-sram";
+			reg = <0xa0020000 0x20000>;
+			no-map;
+		};
+
+		/* Zephyr code/data lives in DDR carveout above the vrings */
+		zephyr_ddr: zephyr_ddr@a0040000 {
+			device_type = "memory";
+			reg = <0xa0040000 0xfc0000>;
+		};
+	};
+
+	/* IPC service instance – remote side (A53 Linux is the host) */
+	ipc0: ipc0 {
+		compatible = "zephyr,ipc-openamp-static-vrings";
+		memory-region = <&vdev0_vring0>, <&vdev0_vring1>;
+		memory-region-names = "tx", "rx";
+		mbox-names = "tx", "rx";
+		mboxes = <&mbox0_ch0>, <&mbox0_ch1>;
+		role = "remote";
+		status = "okay";
+	};
+};
+
+/* MAIN_UART0 – 0x02800000 – used for Zephyr console */
+&main_uart0 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/* TI Message Manager mailbox channels for IPC kicks */
+&mbox0 {
+	status = "okay";
+};

@@ -1,0 +1,80 @@
+header:
+  version: 14
+
+# SK-AM64B (AM6442, HS-FS silicon) – Yocto scarthgap build
+# Boot chain: tiboot3.bin (R5 SPL) → tispl.bin (ATF+OPTEE+A53 SPL) → u-boot.img → Linux
+machine: sk-am64b
+distro: poky
+target:
+  - am64b-image
+
+repos:
+  poky:
+    url: https://git.yoctoproject.org/poky
+    branch: scarthgap
+    layers:
+      meta:
+      meta-poky:
+
+  meta-ti-bsp:
+    url: https://git.yoctoproject.org/meta-ti
+    branch: scarthgap
+    layers:
+      meta-ti-bsp:
+
+  meta-arm:
+    url: https://git.yoctoproject.org/meta-arm
+    branch: scarthgap
+    layers:
+      meta-arm:
+      meta-arm-toolchain:
+
+  meta-openembedded:
+    url: https://git.openembedded.org/meta-openembedded
+    branch: scarthgap
+    layers:
+      meta-oe:
+      meta-python:
+      meta-networking:
+      meta-filesystems:
+
+  meta-swupdate:
+    url: https://github.com/sbabic/meta-swupdate
+    branch: scarthgap
+    layers:
+      meta-swupdate:
+
+  meta-am64b-app:
+    path: ../../meta-am64b-app
+    layers:
+      meta-am64b-app:
+
+local_conf_header:
+  am64b-settings: |
+    # Init manager
+    DISTRO_FEATURES:append = " systemd"
+    VIRTUAL-RUNTIME_init_manager = "systemd"
+    DISTRO_FEATURES_BACKFILL_CONSIDERED:append = " sysvinit"
+
+    # Disable interactive splash to keep serial console clean
+    DISTRO_FEATURES:remove = "splash"
+
+    # Package format
+    PACKAGE_CLASSES = "package_rpm"
+
+    # SDK host arch
+    SDKMACHINE = "x86_64"
+
+    # Do not install debug packages in production image
+    INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+
+    # Parallel build settings – adjust to your host
+    BB_NUMBER_THREADS ?= "8"
+    PARALLEL_MAKE ?= "-j8"
+
+    # WIC image – A/B partition layout
+    WKS_FILE = "am64b-ab.wks"
+    IMAGE_FSTYPES:append = " wic wic.gz"
+
+    # Include Zephyr R5 firmware in the rootfs under /lib/firmware
+    MACHINE_EXTRA_RRECOMMENDS:append = " zephyr-r5-firmware"

@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+
+project(am64b_r5_app VERSION 0.1)
+
+target_sources(app PRIVATE
+    src/main.c
+    src/rpmsg_service.c
+)
