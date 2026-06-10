@@ -236,7 +236,7 @@ screen /dev/ttyUSB0 115200
 
 ### Network
 
-Connect an Ethernet cable to **eth0** (either RJ-45 port). The board requests a DHCP address at boot. If no DHCP server is available it falls back to the static address configured in `/etc/systemd/network/09-swupdate.network` (`192.168.1.100/24`).
+Connect an Ethernet cable to **eth0** (either RJ-45 port). The board comes up with a static IP of **`192.168.7.100/24`**, configured via systemd-networkd (`/etc/systemd/network/09-swupdate.network`). Make sure your host has an address on the same subnet (e.g. `192.168.7.1/24`).
 
 Find the board's IP from U-Boot output on the serial console, or from your router's DHCP table, or:
 
@@ -244,14 +244,16 @@ Find the board's IP from U-Boot output on the serial console, or from your route
 # From any host on the same subnet:
 ping -c1 am64b.local    # if mDNS is available
 # or scan:
-nmap -sn 192.168.1.0/24
+nmap -sn 192.168.7.0/24
 ```
 
-SSH is enabled by default (user `root`, no password set — change this for production):
+SSH is enabled. The image includes the `debug-tweaks` Yocto feature which sets an empty root password and configures sshd to allow it — so you can log in without a password:
 
 ```bash
-ssh root@<board-ip>
+ssh root@192.168.7.100
 ```
+
+> **Production note:** `debug-tweaks` is not suitable for deployed devices. Before shipping, remove it from `am64b-image.bb` and either set a root password via the `extrausers` class or restrict access to key-based authentication only.
 
 ---
 

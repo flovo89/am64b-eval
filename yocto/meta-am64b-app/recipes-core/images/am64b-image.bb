@@ -3,8 +3,11 @@ SUMMARY = "SK-AM64B application image with SWUpdate and RPMsg support"
 inherit core-image
 
 # Base packages
+# debug-tweaks: sets empty root password + allows root SSH with no password.
+# Remove for production and replace with a real password or key-based auth.
 IMAGE_FEATURES += " \
     ssh-server-openssh \
+    debug-tweaks \
     package-management \
     tools-debug \
 "

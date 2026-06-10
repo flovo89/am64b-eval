@@ -2,9 +2,5 @@
 Name=eth0
 
 [Network]
-DHCP=yes
-# Fallback static address if no DHCP server is available
-[Address]
-Address=192.168.1.100/24
-[Route]
-Gateway=192.168.1.1
+Address=192.168.7.100/24
+Gateway=192.168.7.1
